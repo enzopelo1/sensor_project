@@ -71,3 +71,17 @@ Je lance le capteur avec son testament, je tape une ligne puis je fais Ctrl+D. L
 ![Terminal 1 : online, pas de offline](docs/captures/etape3-ctrld-terminal1.png)
 
 ![Terminal 2 : le capteur s'arrête après Ctrl+D](docs/captures/etape3-ctrld-terminal2.png)
+
+## Étape 4 : le contrat de SensorHub
+
+Le contrat complet est dans [docs/mqtt-contract.md](docs/mqtt-contract.md). Il décrit les topics `sensorhub/<id>/telemetry`, `status`, `cmd` et `ack`, avec la QoS, le retenu et un exemple de message pour chacun.
+
+Mes essais sur ces topics :
+
+Le dernier statut est retenu : je m'abonne après la publication et `online` arrive tout de suite.
+
+![Étape 4 : statut retenu](docs/captures/etape4-statut-retenu.png)
+
+Le testament : je lance le capteur puis je le coupe sans prévenir, et `offline` apparaît.
+
+![Étape 4 : testament](docs/captures/etape4-testament.png)
