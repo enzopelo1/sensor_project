@@ -129,3 +129,25 @@ docker exec mosquitto pkill -9 -f thermo-02
 ![Preuve 4](docs/captures/preuve4-superviseur.png)
 
 Quand j'arrête le capteur avec Ctrl+C, `offline` n'apparaît pas : c'est un arrêt propre, le capteur se déconnecte normalement et le broker n'envoie le testament que lors d'une coupure brutale.
+
+### Palier C : une alerte et un message invalide
+
+Le script [simulateur/superviseur.sh](simulateur/superviseur.sh) s'abonne à toutes les mesures et lit le JSON avec `jq`. Le seuil se donne en paramètre :
+
+```bash
+./simulateur/superviseur.sh 22
+```
+
+Quand la température dépasse le seuil, il affiche une ligne `ALERTE`. Pour comparer des nombres décimaux, j'utilise `awk`, car bash ne sait pas le faire.
+
+Pour tester le message invalide, je publie à la main :
+
+```bash
+mq mosquitto_pub -t sensorhub/thermo-01/telemetry -m '{"t":"21,5"}'
+```
+
+Le superviseur affiche `message invalide ignoré` et continue de tourner, grâce à `|| continue` qui passe au message suivant.
+
+![Palier C : alertes et message invalide ignoré](docs/captures/palier-c-superviseur.png)
+
+**Pourquoi le réseau est une entrée non fiable.** N'importe quel appareil ou programme peut publier un message mal formé, abîmé ou même malveillant sur un topic, et le broker le transmet sans le vérifier. Le récepteur doit donc tout contrôler lui même et ne jamais s'arrêter à cause d'un message inattendu.
