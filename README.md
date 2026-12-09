@@ -151,3 +151,20 @@ Le superviseur affiche `message invalide ignoré` et continue de tourner, grâce
 ![Palier C : alertes et message invalide ignoré](docs/captures/palier-c-superviseur.png)
 
 **Pourquoi le réseau est une entrée non fiable.** N'importe quel appareil ou programme peut publier un message mal formé, abîmé ou même malveillant sur un topic, et le broker le transmet sans le vérifier. Le récepteur doit donc tout contrôler lui même et ne jamais s'arrêter à cause d'un message inattendu.
+
+### Palier D : commande et accusé (bonus)
+
+Le capteur écoute le topic `cmd` en QoS 1. Une commande `{"v":1,"periode":2}` règle la période de mesure à 2 secondes. À chaque commande reçue, il publie un message sur `ack`.
+
+L'écoute de `cmd` utilise un autre identifiant client (`thermo-01-cmd`) que celui qui publie les mesures, parce que deux connexions avec le même identifiant s'éjectent l'une l'autre.
+
+Pour tester, j'envoie deux fois la même commande :
+
+```bash
+mq mosquitto_pub -t sensorhub/thermo-01/cmd -q 1 -m '{"v":1,"periode":2}'
+mq mosquitto_pub -t sensorhub/thermo-01/cmd -q 1 -m '{"v":1,"periode":2}'
+```
+
+![Palier D : deux commandes, deux ack](docs/captures/palier-d-commande.png)
+
+Je reçois deux `ack`, un par commande, et les mesures arrivent ensuite toutes les 2 secondes au lieu de 5. Le capteur reste cohérent, car « régler à 2 secondes » est idempotente : la refaire ne change rien.

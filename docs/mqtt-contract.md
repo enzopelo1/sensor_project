@@ -15,8 +15,8 @@ Pour recevoir les mesures de tous les capteurs, un seul abonnement suffit : `sen
 |---|---|---|---|---|---|
 | `sensorhub/<id>/telemetry` | capteur | application | 0 | non | `{"v":1,"ts":"2026-12-09T14:00:00Z","temperature":21.5,"humidity":48}` |
 | `sensorhub/<id>/status` | capteur | application | 1 | oui | `online` ou `offline` |
-| `sensorhub/<id>/cmd` | application | capteur | 1 | non | `{"v":1,"target":20}` |
-| `sensorhub/<id>/ack` | capteur | application | 1 | non | `{"v":1,"ts":"2026-12-09T14:00:05Z","target":20}` |
+| `sensorhub/<id>/cmd` | application | capteur | 1 | non | `{"v":1,"periode":10}` |
+| `sensorhub/<id>/ack` | capteur | application | 1 | non | `{"v":1,"ts":"2026-12-09T14:00:05Z","periode":10}` |
 
 Comment lire les colonnes :
 - **QoS** : la garantie de livraison. 0 veut dire « envoyé sans garantie », 1 veut dire « livré au moins une fois ».
@@ -26,7 +26,7 @@ Comment lire les colonnes :
 
 - **telemetry** : une mesure arrive toutes les 5 secondes, donc en perdre une n'est pas grave (QoS 0). Elle n'est pas retenue, car une vieille mesure serait trompeuse.
 - **status** : on veut savoir tout de suite si un capteur est en ligne, donc le message est retenu et en QoS 1. `offline` est aussi le message du testament.
-- **cmd** : un ordre ne doit pas se perdre (QoS 1). Seule l'application écrit ici, jamais un capteur.
+- **cmd** : un ordre ne doit pas se perdre (QoS 1). Seule l'application écrit ici, jamais un capteur. L'ordre est « régler la période à N secondes », donc le recevoir deux fois ne change rien.
 - **ack** : le capteur confirme qu'il a reçu l'ordre (QoS 1). Il a son propre topic, pour ne pas mélanger avec `cmd`.
 
 ## Le contenu d'un message
