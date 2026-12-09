@@ -85,3 +85,25 @@ Le dernier statut est retenu : je m'abonne après la publication et `online` arr
 Le testament : je lance le capteur puis je le coupe sans prévenir, et `offline` apparaît.
 
 ![Étape 4 : testament](docs/captures/etape4-testament.png)
+
+## Étape 5 : la flotte simulée
+
+### Palier A : trois capteurs qui publient
+
+Le script est dans [simulateur/capteur.sh](simulateur/capteur.sh). Il publie `online` (retenu, QoS 1), puis envoie une mesure toutes les 5 secondes avec un testament `offline`.
+
+Pour lancer les 3 capteurs en arrière-plan :
+
+```bash
+./simulateur/capteur.sh thermo-01 &
+./simulateur/capteur.sh thermo-02 &
+./simulateur/capteur.sh thermo-03 &
+```
+
+Ma structure garde la connexion ouverte parce que la boucle `while` envoie toutes les mesures dans un seul `mosquitto_pub -l`, donc il y a une seule connexion pour tout, et le testament reste actif.
+
+**Preuve 3 : les mesures des 3 capteurs**
+
+![Preuve 3](docs/captures/preuve3-telemetry.png)
+
+Un abonné à `sensorhub/+/telemetry` reçoit les mesures de thermo-01, thermo-02 et thermo-03.
