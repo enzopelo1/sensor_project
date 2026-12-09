@@ -33,3 +33,41 @@ Séance 07 : organiser et fiabiliser les messages MQTT.
 
 8. **LoRaWAN, une mesure par heure, facturé à l'octet : JSON ou binaire ?**
    Je choisirais le binaire. Le message est bien plus court qu'en JSON, donc ça coûte moins cher.
+
+## Étape 3 : fiabiliser la livraison
+
+9. **Pourquoi QoS 1 impose de tolérer les doublons ? Quelle commande est tolérante ?**
+   Si l'accusé de réception se perd, l'expéditeur renvoie le message et il arrive deux fois. « Régler à 20 °C » est tolérante, car la refaire ne change rien. « Monter de 1 °C » ne l'est pas, parce que deux fois le message donnerait 2 °C.
+
+10. **Pourquoi `online` est retenu, mais pas un flux de mesures ?**
+    Un nouvel abonné veut savoir tout de suite si l'objet est en ligne, et le message retenu lui répond. Une mesure est remplacée très vite par la suivante, et une vieille valeur retenue pourrait tromper.
+
+11. **Est ce que le testament se déclenche à une déconnexion propre ? Que doit publier l'objet ?**
+    Non, il se déclenche seulement quand l'objet est coupé sans prévenir. Si l'objet se déconnecte proprement, il doit publier `offline` avant de partir.
+
+12. **Quand une mesure peut rester en QoS 0 ?**
+    Quand les mesures arrivent régulièrement. Si on en perd une, ce n'est pas grave puisque la suivante arrive peu après.
+
+### Preuve 1 : un abonné tardif reçoit le statut retenu
+
+![Preuve 1](docs/captures/preuve1-retenu.png)
+
+J'ai publié le statut avant de m'abonner. Il arrive quand même dès que je m'abonne.
+
+Sans `-r`, le message n'est pas retenu. J'ai publié `online`, puis je me suis abonné après : je ne reçois rien.
+
+![Sans retenu : l'abonné tardif ne reçoit rien](docs/captures/etape3-sans-retenu.png)
+
+### Preuve 2 : `online` puis `offline` (testament)
+
+![Preuve 2](docs/captures/preuve2-testament.png)
+
+`online` s'affiche quand le capteur se connecte, et `offline` juste après que je l'ai coupé brutalement.
+
+### Test du Ctrl+D
+
+Je lance le capteur avec son testament, je tape une ligne puis je fais Ctrl+D. Le terminal 1 affiche `online` mais pas `offline` : Ctrl+D ferme la connexion proprement, donc le testament ne se déclenche pas.
+
+![Terminal 1 : online, pas de offline](docs/captures/etape3-ctrld-terminal1.png)
+
+![Terminal 2 : le capteur s'arrête après Ctrl+D](docs/captures/etape3-ctrld-terminal2.png)
