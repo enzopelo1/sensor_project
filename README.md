@@ -107,3 +107,25 @@ Ma structure garde la connexion ouverte parce que la boucle `while` envoie toute
 ![Preuve 3](docs/captures/preuve3-telemetry.png)
 
 Un abonné à `sensorhub/+/telemetry` reçoit les mesures de thermo-01, thermo-02 et thermo-03.
+
+### Palier B : détecter une panne
+
+Pour surveiller les capteurs, je m'abonne aux statuts de tous les capteurs :
+
+```bash
+mq mosquitto_sub -t 'sensorhub/+/status' -v
+```
+
+Les 3 statuts `online` s'affichent dès le démarrage, parce qu'ils sont retenus. Ensuite je coupe thermo-02 sans prévenir :
+
+```bash
+docker exec mosquitto pkill -9 -f thermo-02
+```
+
+`offline` apparaît pour thermo-02. Quand je relance le capteur, `online` réapparaît.
+
+**Preuve 4 : la séquence du superviseur**
+
+![Preuve 4](docs/captures/preuve4-superviseur.png)
+
+Quand j'arrête le capteur avec Ctrl+C, `offline` n'apparaît pas : c'est un arrêt propre, le capteur se déconnecte normalement et le broker n'envoie le testament que lors d'une coupure brutale.
